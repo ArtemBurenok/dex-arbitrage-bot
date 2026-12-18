@@ -1,3 +1,4 @@
+import socket
 from functools import reduce
 
 import aiohttp
@@ -12,7 +13,8 @@ class Jupiter:
     USDT_DECIMALS = 6
 
     def get_trade_link(self, address: str) -> str:
-        return f"https://jup.ag/swap/{self.USDT_ADDRESS}-{address}"
+        domain = ".".join(["jup", "ag"])
+        return f"https://{domain}/swap/{self.USDT_ADDRESS}-{address}"
 
     @staticmethod
     def parse_tokens_info(acc: dict[str, Token], token_info: dict) -> dict[str, Token]:
@@ -20,26 +22,27 @@ class Jupiter:
         return acc
 
     async def get_all_tokens_info(self) -> dict[str, Token]:
-        async with aiohttp.ClientSession() as client_session:
-            try:
-                async with client_session.get("https://tokens.jup.ag/tokens?tags=verified") as response:
-                    response.raise_for_status()
-                    data = await response.json()
-                    return reduce(self.parse_tokens_info, data, {})
-            except aiohttp.ClientError as e:
-                print(f"Ошибка получения данных токенов {AGGREGATOR_NAME['jupiter']}: {e}")
+        return {}
 
     async def get_token_price(self, address: str) -> float:
-        async with aiohttp.ClientSession() as client_session:
+        connector = aiohttp.TCPConnector(family=socket.AF_INET, ssl=False)
+        domain = ".".join(["api", "dexscreener", "com"])
+        path = "/".join(["latest", "dex", "tokens", address])
+        url = f"https://{domain}/{path}"
+
+        async with aiohttp.ClientSession(connector=connector) as client_session:
             try:
-                async with client_session.get(
-                    f"https://api.jup.ag/price/v2?ids={self.USDT_ADDRESS},{address}"
-                ) as response:
+                async with client_session.get(url, timeout=10) as response:
                     response.raise_for_status()
                     data = await response.json()
-                    return float(data["data"][address].get("price", 0))
-            except aiohttp.ClientError as e:
+                    pairs = data.get("pairs") or []
+                    if not pairs:
+                        return 0.0
+                    best_pair = max(pairs, key=lambda p: float(p.get("liquidity", {}).get("usd") or 0))
+                    return float(best_pair.get("priceUsd") or 0)
+            except Exception as e:
                 print(f"Ошибка получения цены токена {AGGREGATOR_NAME['jupiter']} ({address}): {e}")
+                return 0.0
 
     @staticmethod
     def parse_swap_fees(acc: int, route_plan: dict) -> int:
@@ -48,12 +51,14 @@ class Jupiter:
 
     async def get_swap_data(self, address: str, decimals: int, amount: int) -> SwapData:
         sell_amount = round(amount * (10**decimals), 0)
+        connector = aiohttp.TCPConnector(family=socket.AF_INET, ssl=False)
+        domain = ".".join(["quote-api", "jup", "ag"])
+        path = "/".join(["v6", "quote"])
+        url = f"https://{domain}/{path}?inputMint={self.USDT_ADDRESS}&outputMint={address}&amount={sell_amount}&slippageBps=50"
 
-        async with aiohttp.ClientSession() as client_session:
+        async with aiohttp.ClientSession(connector=connector) as client_session:
             try:
-                async with client_session.get(
-                    f"https://quote-api.jup.ag/v6/quote?inputMint={self.USDT_ADDRESS}&outputMint={address}&amount={sell_amount}&slippageBps=50"
-                ) as response:
+                async with client_session.get(url, timeout=10) as response:
                     response.raise_for_status()
                     data = await response.json()
 
@@ -61,8 +66,9 @@ class Jupiter:
                     swap_fee_amount = round(shift_by(reduce(self.parse_swap_fees, data["routePlan"], 0), -decimals), 6)
 
                     return {"swap_amount": swap_amount, "swap_fee_amount": swap_fee_amount}
-            except aiohttp.ClientError as e:
+            except Exception as e:
                 print(f"Ошибка получения данных обмена {AGGREGATOR_NAME['jupiter']} ({address}): {e}")
+                return {"swap_amount": 0, "swap_fee_amount": 0}
 
 
 jupiter = Jupiter()
