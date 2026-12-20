@@ -1,6 +1,6 @@
 EXCHANGE_NAME = {
     "bingx": "BingX",
-    # "bitmart": "BitMart",
-    # "coinex": "CoinEx",
-    # "mexc": "MEXC"
+    "bybit": "Bybit",
+    "okx": "OKX",
+    "mexc": "MEXC"
 }

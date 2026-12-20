@@ -11,14 +11,15 @@ class Settings(BaseSettings):
 
     TELEGRAM_BOT_TOKEN: str
 
-    BINGX_API_KEY: str
-    BINGX_API_SECRET: str
+    BINGX_API_KEY: str = ""
+    BINGX_API_SECRET: str = ""
 
-    BITMART_API_KEY: str = ""
-    BITMART_API_SECRET: str = ""
+    BYBIT_API_KEY: str = ""
+    BYBIT_API_SECRET: str = ""
 
-    COINEX_API_KEY: str = ""
-    COINEX_API_SECRET: str = ""
+    OKX_API_KEY: str = ""
+    OKX_API_SECRET: str = ""
+    OKX_API_PASSWORD: str = ""
 
     MEXC_API_KEY: str = ""
     MEXC_API_SECRET: str = ""

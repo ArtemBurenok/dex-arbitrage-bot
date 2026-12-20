@@ -1,36 +1,33 @@
 # DEX Arbitrage Bot
 
-Telegram бот по поиску арбитражных сделок между DEX и CEX биржами.
+A Telegram bot for finding arbitrage opportunities between DEX and CEX exchanges.
 
-## Установка
+## Installation
 
-1. Нужно установить uv, пакетный менеджер для Python (аналог npm/yarn для JS)
+1. You need to install uv, a package manager for Python.
 
 ```
 $ pip install uv
 ```
 
-2. Клонирование репозитория
+2. Cloning repository
 
 ```
-$ git clone https://github.com/Ibarakilol/dex_arbitrage_bot.git
+$ git clone https://github.com/ArtemBurenok/dex-arbitrage-bot.git
 $ cd dex_arbitrage_bot
 ```
 
-3. Установка зависимостей
+3. Installing dependencies
 
 ```
 $ uv sync
+$ uv add pip-system-certs
 ```
 
-3. Переименовать файл `.env` в `.env`, заполнить токен от [BotFather](https://t.me/BotFather), API ключи от бирж, указать один из ([100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000]) объемов (VOLUME) для торгов в USDT и минимальную прибыль в USDT (MIN_PROFIT)
+4. Rename the `.env.example` file to `.env`, enter your token from [BotFather](https://t.me/BotFather) and your exchange API keys, specify a trading volume (VOLUME) in USDT—choosing from the available options ([100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000])—and set the minimum profit (MIN_PROFIT) in USDT.
 
-4. Запуск
+5. Starting
 
 ```
 $ uv run main.py
 ```
-
-## Описание
-
-Бот автоматически ищет разницу цен между децентрализованными (в данном случае аггрегатор) и централизованными биржами. Поиск происходит в сети [Solana](https://jup.ag/), поэтому для использования бота потребуется кошелек [Solflare](https://solflare.com/) и биржи [BingX](https://bingx.com/invite/F1RGVM/), [BitMart](https://www.bitmart.com/invite/c9DJGh/ru), [CoinEx](https://www.coinex.com/ru/), [MEXC](https://promote.mexc.com/r/d5s11Rec).
